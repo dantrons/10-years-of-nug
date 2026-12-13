@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Roast of Nugget — 10-Year Wrapped Special (2016–2026)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root { --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 20% 10%, #3b0a0a 0%, #09090b 55%, #040406 100%);
+      color: #ffffff; margin: 0; min-height: 100vh; overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .story-scroll::-webkit-scrollbar { width: 4px; }
+    .story-scroll::-webkit-scrollbar-track { background: transparent; }
+    .story-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }
+    @keyframes cardPop { 0% { opacity: 0; transform: translateY(14px) scale(0.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    .animate-card-pop { animation: cardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes floatSlow { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(12px, -14px) rotate(6deg); } }
+    .blob-float { animation: floatSlow 9s ease-in-out infinite; }
+    .blob-float-2 { animation: floatSlow 12s ease-in-out infinite reverse; }
+
+    .theme-crimson { background: linear-gradient(155deg, #140709 0%, #5c0b18 55%, #ff2a4b 140%); }
+    .theme-lime    { background: linear-gradient(155deg, #0b140d 0%, #10381e 55%, #1ed760 140%); }
+    .theme-maga1   { background: linear-gradient(155deg, #0b1024 0%, #4d0d1d 55%, #ef4444 140%); }
+    .theme-maga2   { background: linear-gradient(155deg, #1a0912 0%, #6b1120 55%, #f97316 140%); }
+    .theme-maga3   { background: linear-gradient(155deg, #140808 0%, #7c1d1d 55%, #fbbf24 145%); }
+    .theme-slate   { background: linear-gradient(155deg, #0b1220 0%, #1e293b 55%, #38bdf8 140%); }
+    .theme-kick    { background: linear-gradient(155deg, #170914 0%, #5e1135 55%, #f43f5e 140%); }
+    .theme-amber   { background: linear-gradient(155deg, #160e05 0%, #5c2e06 55%, #ff8c00 140%); }
+    .theme-indigo  { background: linear-gradient(155deg, #0c1026 0%, #232b6b 55%, #6366f1 140%); }
+    .theme-toxic   { background: linear-gradient(155deg, #0a140d 0%, #1c3d15 55%, #a3e635 145%); }
+    .theme-violet  { background: linear-gradient(155deg, #160826 0%, #58126b 55%, #ec4899 140%); }
+    .theme-dragons { background: linear-gradient(155deg, #1a0608 0%, #7f1d1d 55%, #ffffff 175%); }
+    .theme-emerald { background: linear-gradient(155deg, #071c18 0%, #0e4a3d 55%, #10b981 140%); }
+    .theme-gold    { background: linear-gradient(155deg, #141005 0%, #4a3507 55%, #eab308 140%); }
+
+    .glass-box { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.14); }
+    .glass-dark { background: rgba(0, 0, 0, 0.40); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .receipt-bubble { background: rgba(12, 18, 16, 0.86); border-left: 3px solid #ef4444; border-top: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen px-3 py-3 sm:py-5">
+  <header class="w-full max-w-[460px] flex items-center justify-between gap-2 mb-3 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center font-black text-sm shrink-0 shadow-lg">🔥</div>
+      <div class="truncate">
+        <div class="text-xs font-black tracking-widest uppercase text-red-400 leading-tight">Nugget • 10-Year Roast</div>
+        <div class="text-[11px] text-zinc-400 font-medium leading-tight">Luke Kelly Unfiltered (2016–2026)</div>
+      </div>
+    </div>
+    <button id="btnAutoPlay" type="button" title="Toggle Auto-Play"
+      class="px-3 py-1.5 rounded-full bg-zinc-900/90 border border-white/10 text-xs font-bold text-zinc-300 hover:text-white hover:border-white/25 transition-all flex items-center gap-1">
+      <span id="autoPlayIcon">▶</span>
+      <span id="autoPlayLabel">Auto</span>
+    </button>
+  </header>
+
+  <main class="w-full max-w-[460px] flex-1 flex flex-col items-center justify-center relative">
+    <div id="storyCard"
+      class="w-full h-[min(760px,calc(100vh-125px))] min-h-[560px] rounded-[28px] overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.75)] border border-white/15 relative flex flex-col theme-crimson transition-colors duration-500 cursor-pointer">
+      <div class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-3xl blob-float"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-black/35 blur-3xl blob-float-2"></div>
+
+      <!-- 14-Segment Progress Bar -->
+      <div id="progressBar" class="relative z-20 flex gap-1 px-4 pt-3.5 pb-1.5" data-interactive="true"></div>
+
+      <div class="relative z-20 flex items-center justify-between px-5 py-1.5 text-[11px] font-bold tracking-wider uppercase text-white/80">
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-red-400 inline-block shrink-0"></span>
+          <span id="cardDeckTitle" class="truncate">NUGGILEAKS • 2016–2026</span>
+        </div>
+        <span id="slideCounter" class="tabular-nums bg-black/35 px-2.5 py-0.5 rounded-full">1 / 14</span>
+      </div>
+
+      <div id="slideBody" class="relative z-10 flex-1 overflow-y-auto story-scroll px-5 pb-20 pt-2 flex flex-col"></div>
+
+      <div class="absolute bottom-0 inset-x-0 z-20 px-4 py-3 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-center justify-between gap-2" data-interactive="true">
+        <button id="btnPrevSlide" type="button" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-xs font-extrabold backdrop-blur-md transition">‹ Prev</button>
+        <div class="text-[11px] text-white/65 font-semibold select-none">Tap card or use ← →</div>
+        <button id="btnNextSlide" type="button" class="px-4 py-2 rounded-full bg-red-500 hover:bg-red-400 text-white active:scale-95 text-xs font-black shadow-lg transition">Next ›</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full max-w-[460px] text-center text-[11px] text-zinc-500 mt-2.5">
+    100% verbatim receipts from Luke Kelly's 13,636 messages (Dec 2016 – Dec 2026)
+  </footer>
+
+  <script>
+    const SLIDES = [
+      // 1. Cover
+      {
+        theme: 'theme-crimson',
+        tag: '10-YEAR ROAST EDITION',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-2 animate-card-pop">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-red-500 text-white text-[10px] font-black uppercase tracking-widest mb-3 shadow-md">10-Year Special • NuggiLeaks</span>
+              <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.0] mb-3">THE ROAST OF<br/><span class="text-amber-300">NUGGET</span></h1>
+              <p class="text-sm text-white/85 font-medium leading-relaxed">
+                A 14-card retrospective on Luke Kelly's decade of chat dominance, fiscal evasion, unmatched hot takes, and free banana bread in <em>The Boys</em>.
+              </p>
+            </div>
+            <div class="glass-dark rounded-2xl p-4 my-4 border border-amber-400/30">
+              <div class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-1">Tonight's Feature Story</div>
+              <div class="text-lg font-black leading-snug">The $450 Nuggibets MAGA Payouts Scandal 🤑</div>
+              <p class="text-xs text-white/75 mt-1">Plus 3 ejections, 34 roast renames, 1 rogue homophone, and 10 years of receipts.</p>
+            </div>
+            <button type="button" id="btnStartNugget" data-interactive="true"
+              class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm shadow-xl transition active:scale-95">
+              Open The Receipts →
+            </button>
+          </div>
+        `
+      },
+      // 2. By The Numbers
+      {
+        theme: 'theme-lime',
+        tag: 'BY THE NUMBERS • 2016–2026',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-[#1ED760] mb-1">10-Year Career Stats</div>
+              <h2 class="text-3xl font-black tracking-tight leading-tight">Undisputed #1 Volume King of The Boys.</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 my-3">
+              <div class="glass-box rounded-2xl p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Career Messages</div>
+                <div class="text-3xl font-black tabular-nums text-[#1ED760] mt-0.5">13,636</div>
+                <div class="text-[11px] text-white/70">#1 All-Time (13.9%)</div>
+              </div>
+              <div class="glass-box rounded-2xl p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">2026 Activity</div>
+                <div class="text-3xl font-black tabular-nums text-white mt-0.5">293</div>
+                <div class="text-[11px] text-rose-300 font-bold">#2 in 2026 (-18.6% YoY)</div>
+              </div>
+              <div class="glass-box rounded-2xl p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Roast Renames</div>
+                <div class="text-3xl font-black tabular-nums text-amber-300 mt-0.5">34 / 76</div>
+                <div class="text-[11px] text-white/70">Nearly half of all renames</div>
+              </div>
+              <div class="glass-box rounded-2xl p-3.5">
+                <div class="text-[10px] uppercase tracking-wider text-white/70 font-bold">Times Kicked</div>
+                <div class="text-3xl font-black tabular-nums text-red-300 mt-0.5">3×</div>
+                <div class="text-[11px] text-white/70">KG, Mitch &amp; Julian</div>
+              </div>
+            </div>
+            <div class="glass-dark rounded-2xl p-3.5 text-xs text-white/85 flex items-center justify-between">
+              <span>Unpaid 2020 MAGA Liability:</span>
+              <span class="font-black text-amber-300 text-sm tabular-nums">$450 AUD + Banana Bread</span>
+            </div>
+          </div>
+        `
+      },
+      // 3. Nuggibets Pt 1
+      {
+        theme: 'theme-maga1',
+        tag: 'NUGGIBETS SCANDAL • PART 1 OF 3',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-500/30 border border-red-400/40 text-red-200 text-[10px] font-black uppercase tracking-widest mb-1.5">Nov 4, 2020 • 6:43 PM</span>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">The Opening Bell 🤑</h2>
+              <p class="text-xs text-white/80 mt-1 leading-relaxed">
+                Fresh off a MAGA lunch as Florida went red and Biden drifted to $4.00, Luke called the race early and opened his personal book inside the chat.
+              </p>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="text-[10px] font-bold text-amber-300 mb-1">6:43–6:44 PM • Luke Kelly</div>
+                <p class="text-xs font-semibold text-white">"Trump has won. If anyone wants to bet I'll take it! I'll give you 3.0. Have a crack"</p>
+              </div>
+              <div class="glass-dark rounded-xl p-3 border border-emerald-400/35">
+                <div class="text-[10px] font-black uppercase text-emerald-300 mb-1.5">6:55–6:58 PM • Three Boys Lock In ($450 Exposure)</div>
+                <div class="space-y-1.5 text-xs text-white/95">
+                  <div><strong>Adam Bucannon:</strong> "I'll take 50 on it nug... I'll take 3/1 cheers"</div>
+                  <div><strong>Tyson James:</strong> "Yep another $50 at 3/1"</div>
+                  <div><strong>Julian:</strong> "Me too please nug"</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-[11px] text-white/70 italic">Tyson immediately urged the rest of the chat to pile in until Nugget was facing a $1,250 shortfall.</div>
+          </div>
+        `
+      },
+      // 4. Nuggibets Pt 2
+      {
+        theme: 'theme-maga2',
+        tag: 'NUGGIBETS SCANDAL • PART 2 OF 3',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-orange-400/25 border border-orange-300/40 text-orange-200 text-[10px] font-black uppercase tracking-widest mb-1.5">Nov 4, 2020 • 7:49–8:04 PM</span>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Moving The Goalposts 🏃‍♂️💨</h2>
+              <p class="text-xs text-white/80 mt-1">An hour later, as postal ballots started chipping away at Trump's lead, the bookmaker panicked and rewrote the T&amp;Cs retroactively.</p>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="text-[10px] font-bold text-amber-300 mb-1">7:49 PM • Sudden Fine Print</div>
+                <p class="text-xs font-semibold text-white">"I'm not taking any bets unless I get cash deposited... If you are a CBA account I'll take it now."</p>
+              </div>
+              <div class="glass-dark rounded-xl p-3 border border-sky-400/30">
+                <div class="text-[10px] font-bold text-sky-300 mb-1">7:53 PM • Owen UK Calls It Out</div>
+                <p class="text-xs font-semibold text-white">"Changing the goalposts there nug"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="text-[10px] font-bold text-red-300 mb-1">8:03–8:04 PM • Window Slammed Shut</div>
+                <p class="text-xs font-semibold text-white">"No more bets. FYI- no personal bet received. MAGA"</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 5. Nuggibets Pt 3
+      {
+        theme: 'theme-maga3',
+        tag: 'NUGGIBETS SCANDAL • PART 3 OF 3',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-200 text-[10px] font-black uppercase tracking-widest mb-1.5">Nov 5–25, 2020 • The Fallout</span>
+              <h2 class="text-2xl font-black tracking-tight leading-tight">Banana Bread Diplomacy &amp; The 20-Day Siege.</h2>
+            </div>
+            <div class="space-y-2 my-2">
+              <div class="receipt-bubble rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-amber-300 mb-0.5">7:28 AM • Biden Flips to $1.22</div>
+                <p class="text-xs font-semibold text-white">"Gees I'm glad I didn't take any bets"</p>
+              </div>
+              <div class="glass-dark rounded-xl p-2.5 border border-red-400/30 text-[11px] space-y-1">
+                <div><strong>Tyson:</strong> "Pay up @Luke Kelly — $150 each for me and @Adam"</div>
+                <div><strong>Dantrons:</strong> "Pretty low not to pay up on a bet. Sounds like something Donald Trump would do"</div>
+                <div><strong>Adam:</strong> "Where mates pay the boys bra. Deals a deal"</div>
+              </div>
+              <div class="receipt-bubble rounded-xl p-2.5">
+                <div class="text-[10px] font-bold text-orange-300 mb-0.5">The Greatest Debt Restructuring in Aussie History</div>
+                <p class="text-xs font-semibold text-white">"I was the bookie, not just doing a little bet... No cash, no bet. I'll buy you a coffee and banana bread."</p>
+              </div>
+            </div>
+            <div class="glass-box rounded-2xl p-3 text-xs text-white/90">
+              <strong class="text-amber-300">⚡ Aftermath:</strong> Julian kicked him, Mark renamed the chat <strong>Nuggibets MAGA Payouts 🤑</strong>, and the boys ran a <strong>20-day countdown</strong> to <strong>DAY 20 NUGGYDEBTS 🇺🇲MAGA🇺🇸</strong>.
+            </div>
+          </div>
+        `
+      },
+      // 6. Nuggets School of Grammar
+      {
+        theme: 'theme-slate',
+        tag: 'NUGGETS SCHOOL OF GRAMMAR',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-sky-300 mb-1">Dec 3, 2020 • The Rogue Homophone</div>
+              <h2 class="text-3xl font-black tracking-tight leading-tight">One Word Erased a 20-Day Debt Streak.</h2>
+              <p class="text-xs text-white/80 mt-1">Parked on DAY 20 NUGGYDEBTS, Dom Mayhem dropped a casual venue review—and Nugget's inner English teacher took the bait.</p>
+            </div>
+            <div class="glass-dark rounded-2xl p-4 my-3 border border-sky-400/35 space-y-3">
+              <div>
+                <div class="text-[10px] font-bold text-white/60">8:41 AM • Dom Mayhem</div>
+                <div class="text-sm font-semibold text-white mt-0.5">"Went there a few weeks ago walked <span class="underline decoration-red-400 decoration-wavy">strait</span> in around 430"</div>
+              </div>
+              <div class="pl-3 border-l-2 border-amber-400">
+                <div class="text-[10px] font-bold text-amber-300">8:52 AM • Luke Kelly</div>
+                <div class="text-2xl font-black text-amber-300 mt-0.5">*straight</div>
+              </div>
+              <div class="pt-2 border-t border-white/10 text-xs text-sky-200 font-bold">
+                9:14 AM — Dom Mayhem changed the group name from "DAY 20 NUGGYDEBTS 🇺🇲MAGA🇺🇸" to "NUGGETS SCHOOL OF GRAMMAR".
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 7. The 3 Career Ejections
+      {
+        theme: 'theme-kick',
+        tag: 'RED CARDS • 3 CAREER EJECTIONS',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-rose-300 mb-1">Sent Off Three Times</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">The Three Times The Boys Had Enough.</h2>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="glass-dark rounded-xl p-3 border border-rose-400/30">
+                <div class="text-[10px] font-black uppercase text-rose-300">🟥 Kick #1 • Sep 19, 2018 (By KG)</div>
+                <div class="text-xs font-bold text-white mt-0.5">The "NuggiLeaks" Betrayal</div>
+                <p class="text-[11px] text-white/80 mt-1">Owen called him <em>"Repeat offender Nuggileak"</em> after Luke leaked banter to his mate Scotty. KG kicked him, renamed the chat <strong>NuggiLeaks</strong>, and set a festival photo of Nug as the icon.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-3 border border-rose-400/30">
+                <div class="text-[10px] font-black uppercase text-rose-300">🟥 Kick #2 • Apr 9, 2020 (By Mitch Cole)</div>
+                <div class="text-xs font-bold text-white mt-0.5">The Cursed Video Incident</div>
+                <p class="text-[11px] text-white/80 mt-1">After a video scarred the chat (Adam: <em>"Almost crashed the truck"</em>; Ryan: <em>"🤢 x Australia's total debt"</em>), Mitch hit remove. Fat: <em>"Good call 🐸"</em>.</p>
+              </div>
+              <div class="glass-dark rounded-xl p-3 border border-rose-400/30">
+                <div class="text-[10px] font-black uppercase text-rose-300">🟥 Kick #3 • Nov 5, 2020 (By Julian)</div>
+                <div class="text-xs font-bold text-white mt-0.5">The MAGA Debt Default</div>
+                <p class="text-[11px] text-white/80 mt-1">Julian booted him with the immortal line: <strong>"He's done till he pays his debts."</strong> Dom: <em>"Hahaha goood riddance 😂😂😂"</em>.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 8. Milton Friedman of the Shire
+      {
+        theme: 'theme-amber',
+        tag: 'UNIONS & PENALTY RATES',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-amber-300 mb-1">2230 Trickle-Down Economics</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">The Milton Friedman of the Sutherland Shire.</h2>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-1"><span>Feb 26, 2017 • All-Time #1 War (333 msgs)</span><span>🔥 18 boys</span></div>
+                <p class="text-xs font-semibold text-white">"Would you pay your apprentice $50 an hour to work Sunday?"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-1"><span>Feb 27, 2019</span><span>🔥 5 boys</span></div>
+                <p class="text-xs font-semibold text-white">"The church has no place in modern society.. Just like the communist Union Movement"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-1"><span>Nov 27, 2019</span><span>🔥 5 boys</span></div>
+                <p class="text-xs font-semibold text-white">"No place for unions in modern society... Put those union fees into the index for 10 years.... much better outcome"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3">
+                <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-1"><span>Dec 12, 2023 • On Automated Warehouses</span><span>🔥 6 boys</span></div>
+                <p class="text-xs font-semibold text-white">"No penalty rates, 24 hour shifts, no human error. Beautiful"</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 9. Private Schools & Taxpayer Watch
+      {
+        theme: 'theme-indigo',
+        tag: 'GPS SCHOOLS & TAXPAYERS',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-indigo-300 mb-1">Old Boys' Network</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Private Schools, Taxpayers &amp; Pocket Watching.</h2>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#818cf8">
+                <div class="flex justify-between text-[10px] font-bold text-indigo-300 mb-1"><span>Aug 8, 2019 • 116-Msg Brawl</span><span>🎓 GPS Talk</span></div>
+                <p class="text-xs font-semibold text-white">"Private schooling gives you a massive head start... Old boys of certain GPS schools using other old boys. That network of opportunity is what the parents pay for"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#818cf8">
+                <div class="flex justify-between text-[10px] font-bold text-indigo-300 mb-1"><span>Jan 28, 2021</span><span>🔥 8 boys jumped in</span></div>
+                <p class="text-xs font-semibold text-white">"It's not a coincidence that every person at PKF at from private school"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#818cf8">
+                <div class="flex justify-between text-[10px] font-bold text-indigo-300 mb-1"><span>Feb 26, 2017</span><span>🔥 7 boys jumped in</span></div>
+                <p class="text-xs font-semibold text-white">"The new tunnell. Labourer. That's my tax payers money funding that bloke"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#818cf8">
+                <div class="flex justify-between text-[10px] font-bold text-indigo-300 mb-1"><span>Feb 6, 2019</span><span>🔥 5 boys jumped in</span></div>
+                <p class="text-xs font-semibold text-white">"He will be on government benefits within 12 months. So he still vote Labor"</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 10. Crystal Ball Malfunctions
+      {
+        theme: 'theme-toxic',
+        tag: 'AGED LIKE MILK',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-lime-300 mb-1">Crystal Ball Malfunction</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Always Hedge Against a Nugget Forecast.</h2>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#a3e635">
+                <div class="flex justify-between text-[10px] font-bold text-lime-300 mb-1"><span>Sep 19, 2018 • Sydney Property</span><span>📉 Spoiler: it boomed</span></div>
+                <p class="text-xs font-semibold text-white">"If it drops 40% I'll buy another. I hope it does... It is about to all collapse"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#a3e635">
+                <div class="flex justify-between text-[10px] font-bold text-lime-300 mb-1"><span>Mar 27, 2020 • COVID Forecast</span><span>🥛 Aged poorly</span></div>
+                <p class="text-xs font-semibold text-white">"I'll be surprised if more than 50 die from COVID-19. There will be more suicides from no work"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#a3e635">
+                <div class="flex justify-between text-[10px] font-bold text-lime-300 mb-1"><span>Jul 28, 2021 • The Cronulla Forcefield</span><span>😷 Mask debate</span></div>
+                <p class="text-xs font-semibold text-white">"It's my right to exercise without a mask. There's no covid in Sutherland Shire. We are not a hot spot."</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#a3e635">
+                <div class="flex justify-between text-[10px] font-bold text-lime-300 mb-1"><span>Sep 1, 2026 • On One Nation</span><span>🟠 99-msg day</span></div>
+                <p class="text-xs font-semibold text-white">"Its coming! I just hope it hasn't peaked."</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 11. Zero-Filter Zone
+      {
+        theme: 'theme-violet',
+        tag: 'ZERO-FILTER ZONE',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-pink-300 mb-1">HR Violation Hall of Infamy</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Treating The Chat Like a 1984 Locker Room.</h2>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ec4899">
+                <div class="text-[10px] font-bold text-pink-300 mb-1">May 22, 2020 • Straight to the Point</div>
+                <p class="text-xs font-semibold text-white">"There is no place for women in politics"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ec4899">
+                <div class="text-[10px] font-bold text-pink-300 mb-1">Aug 20, 2023 • Peak Matildas Mania</div>
+                <p class="text-xs font-semibold text-white">"One more sleep until we can stop pretending women's sport is the same quality as men's..."</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ec4899">
+                <div class="text-[10px] font-bold text-pink-300 mb-1">Dec 11, 2026 • Seeing Sarge with a Cocktail</div>
+                <p class="text-xs font-semibold text-white">"Our fearless leader has become woke"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ec4899">
+                <div class="text-[10px] font-bold text-amber-300 mb-1">Dec 13, 2026 (9:49 AM — TODAY!) • Cafe Logistics</div>
+                <p class="text-xs font-semibold text-white">"Your first mistake is assuming young girls can problem solve in the go. They can't. Always keep the order simple and then ask for additional cups."</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 12. 10 Years of Dragons Pain
+      {
+        theme: 'theme-dragons',
+        tag: 'RED V PAIN & SUFFERING',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-red-200 mb-1">10 Years of Supporting the Dragons</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">The Annual Red V Rollercoaster 🐉</h2>
+              <p class="text-xs text-white/80 mt-1">April Premiers. August meltdown. Rinse and repeat for a full decade.</p>
+            </div>
+            <div class="space-y-2.5 my-2">
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ffffff">
+                <div class="text-[10px] font-bold text-red-200 mb-1">Mar 15, 2018 • Early-Season Hope</div>
+                <p class="text-xs font-semibold text-white">"fuck bop.. What about my drags 1-12 bet?"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ffffff">
+                <div class="text-[10px] font-bold text-red-200 mb-1">Jul 25, 2019 • Famous Coping Mechanism</div>
+                <p class="text-xs font-semibold text-white">"Dragons have never won a wooden spoon"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ffffff">
+                <div class="text-[10px] font-bold text-red-200 mb-1">Aug 4, 2019 • Coaching Review</div>
+                <p class="text-xs font-semibold text-white">"A coach paid what Mary is needs to manage it or fuck off"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-3" style="border-left-color:#ffffff">
+                <div class="text-[10px] font-bold text-red-200 mb-1">Apr 30, 2020 • Pure Acceptance</div>
+                <p class="text-xs font-semibold text-white">"Dragons always a tough team to follow"</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 13. Diet & Wellness Bro Arc
+      {
+        theme: 'theme-emerald',
+        tag: 'DIET STARTS MONDAY → ICE BATHS',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-emerald-300 mb-1">Greatest Character Arc of the Decade</div>
+              <h2 class="text-2xl font-black tracking-tight leading-tight">From Diet Shakes &amp; Chophouse Spew to Cronulla Ice Baths 🧊</h2>
+            </div>
+            <div class="space-y-2 my-2">
+              <div class="receipt-bubble rounded-xl p-2.5" style="border-left-color:#f59e0b">
+                <div class="text-[10px] font-bold text-amber-300">May 4, 2017 • Nuggs Diet Day 1</div>
+                <p class="text-xs font-semibold text-white">"I'm doing a 10day detox first..." → hours later: "Just had a diet shake. Still starving"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-2.5" style="border-left-color:#f59e0b">
+                <div class="text-[10px] font-bold text-amber-300">May 16, 2018 &amp; Nov 6, 2022</div>
+                <p class="text-xs font-semibold text-white">"Ragu pasta. Diet starts soon" / "The suspense is killing me.. better have another bowl of ice cream"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-2.5" style="border-left-color:#f43f5e">
+                <div class="text-[10px] font-bold text-rose-300">Apr 30, 2021 • Turning 36 (Rock Bottom)</div>
+                <p class="text-xs font-semibold text-white">"Celebrated turning 36 by getting blind drunk at the chophouse and spewed when I got home"</p>
+              </div>
+              <div class="receipt-bubble rounded-xl p-2.5" style="border-left-color:#10b981">
+                <div class="text-[10px] font-bold text-emerald-300">Apr 30, 2022–2023 • Turning 37 &amp; 38 (Full Gwyneth Paltrow)</div>
+                <p class="text-xs font-semibold text-white">"Sunrise at Cronulla into an ice bath, sauna, ice bath" → "Sauna, massage and float tank. Just had my favourite meal at Nandos"</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      // 14. Hall of Infamy
+      {
+        theme: 'theme-gold',
+        tag: 'THE HALL OF INFAMY',
+        render: () => `
+          <div class="flex-1 flex flex-col justify-between py-1 animate-card-pop">
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-amber-300 mb-1">34 of 76 Group Names</div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Every Group Name Minted to Roast Nugget.</h2>
+            </div>
+            <div class="glass-dark rounded-2xl p-3.5 my-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  '2017 Nugget the give up', '2017 Nuggs diet day 1', '2017 Nuggs Daily weigh in',
+                  '2017 Negative nuggets diary', '2018 NuggiLeaks', '2019 Nuggies gimp gang',
+                  '2019 Nuggets Tear Ceremony', '2020 Nuggies Isolation Diaries', '2020 Nuggets Towelling Diaries',
+                  '2020 Nuggibets MAGA Payouts 🤑', '2020 DAY 2–20 NUGGYDEBTS 🇺🇲MAGA🇺🇸',
+                  '2020 NUGGETS SCHOOL OF GRAMMAR', '2021 Nugs 💨💚 crew', '2022 Nug & Gills Obesity Diary'
+                ].map(n => `<span class="px-2 py-1 rounded-lg bg-white/10 border border-amber-300/25 text-[10px] font-bold text-amber-100">${n}</span>`).join('')}
+              </div>
+            </div>
+            <div class="glass-box rounded-2xl p-3.5 border-amber-400/40">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">Final Verdict • 2016–2026</span>
+                <span class="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black">🔥 10 / 10 ROAST</span>
+              </div>
+              <p class="text-xs text-white/90 leading-snug">
+                Kicked <strong>3 times</strong>, roasted in <strong>34 group names</strong>, still owes <strong>$450 + banana bread</strong>, and remains #1 all-time with <strong>13,636 messages</strong>. Never change, Nugget. Pay your debts.
+              </p>
+            </div>
+            <button type="button" id="btnReplayNugget" data-interactive="true"
+              class="w-full py-2.5 mt-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs transition active:scale-95">
+              ↺ Replay All 14 Cards
+            </button>
+          </div>
+        `
+      }
+    ];
+
+    const state = { slide: 0, autoPlay: false, timer: null };
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        try { confetti({ particleCount: 55, spread: 70, origin: { y: 0.62 }, colors: ['#ef4444', '#f59e0b', '#fbbf24', '#ffffff'] }); } catch (e) {}
+      }
+    }
+    function stopAuto() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+    function startAutoIfEnabled() {
+      stopAuto();
+      if (!state.autoPlay) return;
+      state.timer = setInterval(() => {
+        if (state.slide === SLIDES.length - 1) {
+          state.autoPlay = false; stopAuto();
+          document.getElementById('autoPlayIcon').textContent = '▶';
+          document.getElementById('autoPlayLabel').textContent = 'Auto';
+          return;
+        }
+        nextSlide();
+      }, 7500);
+    }
+    function renderProgress() {
+      const bar = document.getElementById('progressBar');
+      bar.innerHTML = '';
+      SLIDES.forEach((_, i) => {
+        const seg = document.createElement('button');
+        seg.type = 'button'; seg.setAttribute('aria-label', `Slide ${i + 1}`);
+        seg.className = 'flex-1 h-1.5 rounded-full bg-white/25 overflow-hidden cursor-pointer hover:bg-white/40 transition';
+        const fill = document.createElement('div');
+        fill.className = 'h-full bg-white rounded-full';
+        fill.style.width = i <= state.slide ? '100%' : '0%';
+        seg.appendChild(fill);
+        seg.addEventListener('click', e => { e.stopPropagation(); state.slide = i; render(); });
+        bar.appendChild(seg);
+      });
+    }
+    function prevSlide() { state.slide = (state.slide - 1 + SLIDES.length) % SLIDES.length; render(); }
+    function nextSlide() { state.slide = (state.slide + 1) % SLIDES.length; render(); if (state.slide === SLIDES.length - 1) fireConfetti(); }
+    function render() {
+      const s = SLIDES[state.slide];
+      const card = document.getElementById('storyCard');
+      SLIDES.forEach(x => card.classList.remove(x.theme));
+      card.classList.add(s.theme);
+      document.getElementById('cardDeckTitle').textContent = s.tag;
+      document.getElementById('slideCounter').textContent = `${state.slide + 1} / ${SLIDES.length}`;
+      renderProgress();
+      const body = document.getElementById('slideBody');
+      body.innerHTML = s.render();
+      body.scrollTop = 0;
+      const startBtn = document.getElementById('btnStartNugget');
+      if (startBtn) startBtn.addEventListener('click', e => { e.stopPropagation(); nextSlide(); });
+      const replayBtn = document.getElementById('btnReplayNugget');
+      if (replayBtn) replayBtn.addEventListener('click', e => { e.stopPropagation(); state.slide = 0; render(); fireConfetti(); });
+      startAutoIfEnabled();
+    }
+    document.getElementById('btnPrevSlide').addEventListener('click', e => { e.stopPropagation(); prevSlide(); });
+    document.getElementById('btnNextSlide').addEventListener('click', e => { e.stopPropagation(); nextSlide(); });
+    document.getElementById('btnAutoPlay').addEventListener('click', () => {
+      state.autoPlay = !state.autoPlay;
+      document.getElementById('autoPlayIcon').textContent = state.autoPlay ? '⏸' : '▶';
+      document.getElementById('autoPlayLabel').textContent = state.autoPlay ? 'Pause' : 'Auto';
+      startAutoIfEnabled();
+    });
+    document.getElementById('storyCard').addEventListener('click', e => {
+      if (e.target.closest('[data-interactive="true"]') || e.target.closest('button')) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if ((e.clientX - rect.left) / rect.width < 0.28) prevSlide(); else nextSlide();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    });
+    render();
+    setTimeout(fireConfetti, 250);
+  </script>
+</body>
+</html>
